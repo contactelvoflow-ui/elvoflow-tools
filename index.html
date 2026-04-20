@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elvoflow — Photo Strategy Generator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg: #04040c;
+  --surface: #0c0c1a;
+  --surface2: #111122;
+  --border: #1a1a30;
+  --accent: #1842d3;
+  --accent2: #2a58f5;
+  --accent-glow: rgba(24,66,211,0.15);
+  --text: #eeeeff;
+  --text-muted: #6060a0;
+  --text-dim: #30304a;
+  --success: #4ade80;
+  --r: 10px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* subtle grid bg */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(24,66,211,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(24,66,211,0.03) 1px, transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;
+  z-index:0;
+}
+
+header{
+  border-bottom:1px solid var(--border);
+  padding:20px 48px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;top:0;
+  background:rgba(4,4,12,0.92);
+  backdrop-filter:blur(24px);
+  z-index:100;
+}
+
+.logo{
+  font-weight:800;
+  font-size:20px;
+  letter-spacing:-0.02em;
+  color:#fff;
+}
+.logo em{color:var(--accent);font-style:normal;}
+
+.hbadge{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  padding:5px 14px;
+  border-radius:100px;
+  font-size:11px;
+  color:var(--text-muted);
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  font-weight:500;
+}
+
+main{
+  max-width:880px;
+  margin:0 auto;
+  padding:56px 24px 120px;
+  position:relative;
+  z-index:1;
+}
+
+/* TABS */
+.tabs{
+  display:flex;
+  gap:4px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:100px;
+  padding:4px;
+  margin-bottom:48px;
+  width:fit-content;
+}
+
+.tab{
+  padding:10px 28px;
+  border-radius:100px;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s;
+  color:var(--text-muted);
+  border:none;
+  background:transparent;
+  font-family:'Outfit',sans-serif;
+}
+
+.tab.active{
+  background:var(--accent);
+  color:#fff;
+}
+
+/* HERO */
+.hero{
+  margin-bottom:48px;
+}
+
+.hero h1{
+  font-weight:900;
+  font-size:clamp(30px,4.5vw,48px);
+  line-height:1.1;
+  letter-spacing:-0.03em;
+  margin-bottom:14px;
+}
+
+.hero h1 span{color:var(--accent);}
+
+.hero p{
+  color:var(--text-muted);
+  font-size:15px;
+  line-height:1.7;
+  max-width:540px;
+}
+
+/* FORM */
+.form-grid{display:flex;flex-direction:column;gap:14px;}
+
+.fg{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+
+.fg:focus-within{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-glow);
+}
+
+.fl{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:18px 20px 0;
+}
+
+.fn{
+  width:26px;height:26px;min-width:26px;
+  background:var(--accent);
+  color:#fff;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;
+  margin-top:2px;
+}
+
+.fi h3{font-size:14px;font-weight:600;margin-bottom:3px;}
+.fi p{font-size:12px;color:var(--text-muted);line-height:1.5;}
+
+textarea{
+  width:100%;
+  background:transparent;
+  border:none;outline:none;
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  font-size:13.5px;
+  line-height:1.7;
+  padding:14px 20px 18px 58px;
+  resize:vertical;
+  min-height:68px;
+}
+
+textarea::placeholder{color:var(--text-dim);font-style:italic;}
+
+/* UPLOAD ZONE */
+.upload-section{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:24px;
+  margin-bottom:14px;
+}
+
+.upload-section h3{
+  font-size:14px;font-weight:600;margin-bottom:6px;
+}
+
+.upload-section p{
+  font-size:12px;color:var(--text-muted);margin-bottom:16px;line-height:1.5;
+}
+
+.upload-zone{
+  border:2px dashed var(--border);
+  border-radius:8px;
+  padding:32px;
+  text-align:center;
+  cursor:pointer;
+  transition:all 0.2s;
+  position:relative;
+}
+
+.upload-zone:hover{
+  border-color:var(--accent);
+  background:var(--accent-glow);
+}
+
+.upload-zone input[type=file]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;
+}
+
+.upload-icon{font-size:28px;margin-bottom:10px;}
+
+.upload-zone p{
+  font-size:13px;color:var(--text-muted);margin:0;
+}
+
+.upload-zone strong{color:var(--accent);}
+
+.preview-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+  gap:10px;
+  margin-top:16px;
+}
+
+.preview-item{
+  position:relative;
+  border-radius:8px;
+  overflow:hidden;
+  border:1px solid var(--border);
+  aspect-ratio:1;
+}
+
+.preview-item img{
+  width:100%;height:100%;
+  object-fit:cover;
+}
+
+.preview-remove{
+  position:absolute;top:4px;right:4px;
+  background:rgba(0,0,0,0.7);
+  color:#fff;
+  border:none;
+  width:20px;height:20px;
+  border-radius:50%;
+  font-size:12px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* SUBMIT */
+.submit-wrap{text-align:center;padding-top:24px;}
+
+.btn-generate{
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  padding:17px 52px;
+  border-radius:100px;
+  font-family:'Outfit',sans-serif;
+  font-size:15px;font-weight:700;
+  cursor:pointer;
+  letter-spacing:0.03em;
+  transition:all 0.2s;
+  position:relative;
+}
+
+.btn-generate:hover{
+  background:var(--accent2);
+  transform:translateY(-2px);
+  box-shadow:0 16px 48px rgba(24,66,211,0.4);
+}
+
+.err{
+  display:none;
+  background:rgba(239,68,68,0.08);
+  border:1px solid rgba(239,68,68,0.25);
+  border-radius:8px;
+  padding:12px 20px;
+  color:#fca5a5;
+  font-size:13px;
+  margin-top:14px;
+  text-align:center;
+}
+.err.on{display:block;}
+
+/* LOADING */
+.loading{display:none;text-align:center;padding:72px 0;}
+.loading.on{display:block;}
+.spin{
+  width:42px;height:42px;
+  border:2px solid var(--border);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin 0.75s linear infinite;
+  margin:0 auto 18px;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading p{color:var(--text-muted);font-size:14px;}
+
+/* RESULT */
+.result{display:none;margin-top:56px;}
+.result.on{display:block;}
+
+.rh{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:28px;
+  padding-bottom:22px;
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;gap:12px;
+}
+
+.rh h2{
+  font-weight:800;
+  font-size:26px;
+  letter-spacing:-0.02em;
+}
+.rh h2 span{color:var(--accent);}
+
+.btn-copy-all{
+  background:transparent;
+  border:1px solid var(--accent);
+  color:var(--accent);
+  padding:9px 22px;
+  border-radius:100px;
+  font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.btn-copy-all:hover{background:var(--accent);color:#fff;}
+
+.cards{display:flex;flex-direction:column;gap:16px;}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;
+  animation:up 0.35s ease forwards;
+  opacity:0;
+}
+@keyframes up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;gap:8px;
+}
+
+.card-num{display:flex;align-items:center;gap:10px;}
+
+.cbadge{
+  background:var(--accent);color:#fff;
+  width:30px;height:30px;min-width:30px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;
+}
+
+.ctitle{font-weight:700;font-size:14px;}
+
+.cobj{
+  font-size:11px;color:var(--accent);
+  background:rgba(24,66,211,0.1);
+  padding:4px 12px;border-radius:100px;
+  border:1px solid rgba(24,66,211,0.2);
+  font-weight:600;
+  letter-spacing:0.03em;
+}
+
+.card-body{padding:20px;display:flex;flex-direction:column;gap:16px;}
+
+.slabel{
+  font-size:10px;text-transform:uppercase;letter-spacing:0.15em;
+  color:var(--text-dim);margin-bottom:6px;font-weight:700;
+}
+
+.ctext{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px 46px 14px 14px;
+  font-size:13.5px;line-height:1.75;
+  color:var(--text);
+  position:relative;
+  white-space:pre-line;
+}
+
+.ptext{
+  background:rgba(24,66,211,0.05);
+  border:1px solid rgba(24,66,211,0.18);
+  border-radius:8px;
+  padding:14px 46px 14px 14px;
+  font-size:12.5px;line-height:1.75;
+  color:#7090ff;
+  font-family:'Courier New',monospace;
+  position:relative;
+  white-space:pre-wrap;
+}
+
+.cbtn{
+  position:absolute;top:8px;right:8px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--text-muted);
+  padding:4px 10px;
+  border-radius:6px;
+  font-size:10px;font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s;
+  font-family:'Outfit',sans-serif;
+  white-space:nowrap;
+}
+.cbtn:hover{border-color:var(--accent);color:var(--accent);}
+.cbtn.ok{color:var(--success);border-color:var(--success);}
+
+/* PHOTO IMPROVE SECTION */
+.photo-improve-card{
+  background:var(--surface);
+  border:1px solid rgba(24,66,211,0.3);
+  border-radius:var(--r);
+  overflow:hidden;
+  margin-bottom:16px;
+}
+
+.photo-improve-head{
+  padding:16px 20px;
+  background:rgba(24,66,211,0.08);
+  border-bottom:1px solid rgba(24,66,211,0.2);
+  display:flex;align-items:center;gap:10px;
+}
+
+.photo-improve-head .icon{font-size:18px;}
+.photo-improve-head h3{font-size:14px;font-weight:700;color:#7090ff;}
+
+.photo-improve-body{padding:20px;display:flex;flex-direction:column;gap:16px;}
+
+.photo-pair{
+  display:grid;
+  grid-template-columns:120px 1fr;
+  gap:16px;
+  align-items:start;
+}
+
+.photo-thumb{
+  border-radius:8px;
+  overflow:hidden;
+  border:1px solid var(--border);
+  aspect-ratio:1;
+}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;}
+
+.photo-prompts{display:flex;flex-direction:column;gap:10px;}
+
+/* RESET */
+.reset-wrap{text-align:center;margin-top:40px;}
+.btn-reset{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--text-muted);
+  padding:11px 30px;
+  border-radius:100px;
+  font-family:'Outfit',sans-serif;
+  font-size:13px;cursor:pointer;
+  transition:all 0.2s;
+}
+.btn-reset:hover{border-color:var(--text-muted);color:var(--text);}
+
+/* HISTORIQUE */
+.history-section{
+  margin-top:80px;
+  padding-top:48px;
+  border-top:1px solid var(--border);
+}
+
+.history-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;
+}
+
+.history-header h2{
+  font-weight:800;font-size:20px;letter-spacing:-0.02em;
+}
+
+.history-header h2 span{color:var(--accent);}
+
+.history-empty{
+  text-align:center;
+  padding:40px;
+  color:var(--text-dim);
+  font-size:14px;
+  background:var(--surface);
+  border:1px dashed var(--border);
+  border-radius:var(--r);
+}
+
+.history-list{display:flex;flex-direction:column;gap:12px;}
+
+.history-item{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  transition:border-color 0.2s;
+  position:relative;
+}
+
+.history-item:hover{border-color:rgba(24,66,211,0.4);}
+
+.history-item-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;
+  cursor:pointer;
+  gap:12px;
+  border-radius:var(--r) var(--r) 0 0;
+}
+
+.history-item-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0;}
+
+.history-brand{
+  background:var(--accent);
+  color:#fff;
+  padding:4px 12px;
+  border-radius:100px;
+  font-size:11px;font-weight:700;
+  letter-spacing:0.05em;
+  white-space:nowrap;
+}
+
+.history-niche{
+  font-size:13px;color:var(--text-muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+.history-date{
+  font-size:11px;color:var(--text-dim);
+  white-space:nowrap;
+}
+
+.history-actions{display:flex;align-items:center;gap:8px;}
+
+.btn-view-history{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--text-muted);
+  padding:5px 14px;
+  border-radius:100px;
+  font-size:11px;font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s;
+  font-family:'Outfit',sans-serif;
+  white-space:nowrap;
+}
+.btn-view-history:hover{border-color:var(--accent);color:var(--accent);}
+
+.dots-menu{position:relative;}
+
+.dots-btn{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--text-muted);
+  width:30px;height:30px;
+  border-radius:50%;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+  transition:all 0.2s;
+  font-family:'Outfit',sans-serif;
+}
+.dots-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+.dots-dropdown{
+  display:none;
+  position:fixed;
+  background:#1a1a2e;
+  border:1px solid rgba(24,66,211,0.4);
+  border-radius:10px;
+  min-width:190px;
+  z-index:99999;
+  overflow:hidden;
+  box-shadow:0 16px 48px rgba(0,0,0,0.9);
+}
+
+.dots-dropdown.open{display:block;}
+
+.dots-option{
+  padding:12px 16px;
+  font-size:13px;font-weight:500;
+  cursor:pointer;
+  transition:background 0.15s;
+  display:flex;align-items:center;gap:8px;
+  font-family:'Outfit',sans-serif;
+  border:none;background:transparent;color:#eeeeff;width:100%;text-align:left;
+}
+.dots-option:hover{background:rgba(24,66,211,0.2);}
+.dots-option.danger{color:#f87171;}
+.dots-option.danger:hover{background:rgba(239,68,68,0.15);}
+
+.history-detail{
+  display:none;
+  border-top:1px solid var(--border);
+  padding:20px;
+  background:var(--bg);
+}
+.history-detail.open{display:block;}
+
+.history-fields{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:16px;
+}
+
+.hfield{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px 14px;
+}
+
+.hfield-label{font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-dim);font-weight:700;margin-bottom:4px;}
+.hfield-val{font-size:13px;color:var(--text);line-height:1.5;}
+
+.btn-regen{
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  padding:10px 24px;
+  border-radius:100px;
+  font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.btn-regen:hover{background:var(--accent2);}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+@media(max-width:600px){
+  header{padding:16px 20px;}
+  main{padding:36px 16px 80px;}
+  textarea{padding-left:18px;}
+  .fl{padding:14px 14px 0;}
+  .photo-pair{grid-template-columns:1fr;}
+  .history-fields{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Elvo<em>flow</em></div>
+  <div class="hbadge">Photo Strategy v3</div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Stratégie photo<br><span>carrousel</span></h1>
+    <p>Remplis les données du projet — l'outil génère chaque photo avec le copywriting précis, la description visuelle et le prompt Lovart calibré pour convertir.</p>
+  </div>
+
+  <div id="formSection">
+    <div class="form-grid">
+
+      <div class="fg">
+        <div class="fl"><div class="fn">1</div><div class="fi"><h3>Niche & Produits</h3><p>Quelle niche ? Liste tous les produits de la marque.</p></div></div>
+        <textarea id="q1" placeholder="Ex: Football lifestyle. Produits: maillot premium, short de sport, veste d'entraînement, chaussettes techniques, sac de sport..." rows="3"></textarea>
+      </div>
+
+      <div class="fg">
+        <div class="fl"><div class="fn">2</div><div class="fi"><h3>Cible client</h3><p>Qui achète ? Âge, genre, situation, style de vie.</p></div></div>
+        <textarea id="q2" placeholder="Ex: Hommes 16-35 ans, passionnés de football, jouent en amateur, identité forte liée au foot et au street..." rows="2"></textarea>
+      </div>
+
+      <div class="fg">
+        <div class="fl"><div class="fn">3</div><div class="fi"><h3>Douleurs principales</h3><p>Quels problèmes concrets le produit résout ?</p></div></div>
+        <textarea id="q3" placeholder="Ex: Maillots sans âme, qualité médiocre qui se délave, aucune marque qui représente la culture foot FR authentique..." rows="2"></textarea>
+      </div>
+
+      <div class="fg">
+        <div class="fl"><div class="fn">4</div><div class="fi"><h3>Désirs profonds</h3><p>Quelle transformation le client veut vraiment ?</p></div></div>
+        <textarea id="q4" placeholder="Ex: Porter une marque qui représente sa passion, se sentir pro même en amateur, afficher son identité de footballeur..." rows="2"></textarea>
+      </div>
+
+      <div class="fg">
+        <div class="fl"><div class="fn">5</div><div class="fi"><h3>Concurrents qui marchent</h3><p>Quelles marques concurrentes performent dans cette niche ?</p></div></div>
+        <textarea id="q5" placeholder="Ex: Nike, Adidas, PSG Store, Foot Locker, Umbro..." rows="2"></textarea>
+      </div>
+
+      <div class="fg">
+        <div class="fl"><div class="fn">6</div><div class="fi"><h3>Message des concurrents</h3><p>Avec quel angle les concurrents vendent leur produit ?</p></div></div>
+        <textarea id="q6" placeholder="Ex: Performance technique, sponsoring de stars mondiales, collections officielles de clubs..." rows="2"></textarea>
+      </div>
+
+      <div class="fg">
+        <div class="fl"><div class="fn">7</div><div class="fi"><h3>Positionnement & Différenciation</h3><p>Pourquoi cette marque et pas une autre ?</p></div></div>
+        <textarea id="q7" placeholder="Ex: Première marque lifestyle football 100% FR, conçue par des joueurs pour des joueurs, culture street et foot fusionnée..." rows="2"></textarea>
+      </div>
+
+      <div class="fg">
+        <div class="fl"><div class="fn">8</div><div class="fi"><h3>Références visuelles</h3><p>Marques dont le style visuel t'inspire.</p></div></div>
+        <textarea id="q8" placeholder="Ex: Palace Skateboards (culture underground), Daily Paper (lifestyle premium), Off-White (streetwear éditorial)..." rows="2"></textarea>
+      </div>
+
+      <div class="fg">
+        <div class="fl"><div class="fn">9</div><div class="fi"><h3>Nom de la marque & couleurs</h3><p>Nom de la marque + palette de couleurs définie.</p></div></div>
+        <textarea id="q9" placeholder="Ex: TERRÀ. Couleurs: noir (#0a0a0a), blanc cassé (#F0EDE6), rouge sang (#C0392B). Style: premium streetwear football..." rows="2"></textarea>
+      </div>
+
+      <!-- UPLOAD -->
+      <div class="upload-section">
+        <h3>📸 Photos produits existantes (optionnel)</h3>
+        <p>Upload tes photos produits actuelles — l'outil génère des prompts pour améliorer le packaging et la mise en scène photo de chaque produit.</p>
+        <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" accept="image/*" multiple onchange="handleUpload(event)">
+          <div class="upload-icon">⬆</div>
+          <p><strong>Clique pour uploader</strong> ou glisse tes photos ici</p>
+          <p style="font-size:11px;margin-top:6px;">JPG, PNG, WEBP — plusieurs fichiers acceptés</p>
+        </div>
+        <div class="preview-grid" id="previewGrid"></div>
+      </div>
+
+    </div>
+
+    <div class="submit-wrap">
+      <button class="btn-generate" onclick="generate()">✦ Générer le plan photo</button>
+      <div class="err" id="err">Remplis tous les champs avant de générer.</div>
+    </div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spin"></div>
+    <p>Analyse du projet en cours...</p>
+  </div>
+
+  <div class="result" id="result">
+    <div class="rh">
+      <h2>Plan <span>photo carrousel</span></h2>
+      <button class="btn-copy-all" onclick="copyAll()">Tout copier</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="reset-wrap">
+      <button class="btn-reset" onclick="reset()">← Nouveau projet</button>
+    </div>
+  </div>
+
+  <!-- HISTORIQUE -->
+  <div class="history-section" id="historySection">
+    <div class="history-header">
+      <h2>Dossiers <span>précédents</span></h2>
+    </div>
+    <div id="historyList">
+      <div class="history-empty" id="historyEmpty">Aucun projet enregistré pour l'instant — génère ton premier plan pour le voir apparaître ici.</div>
+      <div class="history-list" id="historyItems"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+let uploadedImages = [];
+let historyData = [];
+
+function loadHistory() {
+  try {
+    const saved = localStorage.getItem('elvoflow_history');
+    if (saved) historyData = JSON.parse(saved);
+  } catch(e) { historyData = []; }
+  renderHistory();
+}
+
+function saveHistory(entry) {
+  historyData.unshift(entry);
+  if (historyData.length > 50) historyData = historyData.slice(0, 50);
+  try { localStorage.setItem('elvoflow_history', JSON.stringify(historyData)); } catch(e){}
+  renderHistory();
+}
+
+function deleteHistory(id) {
+  historyData = historyData.filter(h => h.id !== id);
+  try { localStorage.setItem('elvoflow_history', JSON.stringify(historyData)); } catch(e){}
+  renderHistory();
+  closeAllDropdowns();
+}
+
+function renderHistory() {
+  const empty = document.getElementById('historyEmpty');
+  const list = document.getElementById('historyItems');
+  if (!historyData.length) {
+    empty.style.display = 'block';
+    list.innerHTML = '';
+    return;
+  }
+  empty.style.display = 'none';
+  list.innerHTML = historyData.map((h, idx) => `
+    <div class="history-item" id="hitem-${h.id}">
+      <div class="history-item-head" onclick="toggleHistoryDetail('${h.id}')">
+        <div class="history-item-left">
+          <div class="history-brand">${h.brand}</div>
+          <div class="history-niche">${h.niche}</div>
+        </div>
+        <div class="history-actions">
+          <div class="history-date">${h.date}</div>
+          <button class="btn-view-history" onclick="event.stopPropagation();toggleHistoryDetail('${h.id}')">Voir le plan</button>
+          <div class="dots-menu">
+            <button class="dots-btn" onclick="event.stopPropagation();toggleDropdown('${h.id}', this)">⋯</button>
+            <div class="dots-dropdown" id="drop-${h.id}">
+              <button class="dots-option" onclick="reloadProject('${h.id}')">↺ Regénérer</button>
+              <button class="dots-option" onclick="copyHistoryAll('${h.id}')">⎘ Tout copier</button>
+              <button class="dots-option danger" onclick="deleteHistory('${h.id}')">✕ Supprimer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="history-detail" id="hdetail-${h.id}">
+        <div class="history-fields">
+          <div class="hfield"><div class="hfield-label">Niche & Produits</div><div class="hfield-val">${h.fields[0]}</div></div>
+          <div class="hfield"><div class="hfield-label">Cible</div><div class="hfield-val">${h.fields[1]}</div></div>
+          <div class="hfield"><div class="hfield-label">Douleurs</div><div class="hfield-val">${h.fields[2]}</div></div>
+          <div class="hfield"><div class="hfield-label">Désirs</div><div class="hfield-val">${h.fields[3]}</div></div>
+          <div class="hfield"><div class="hfield-label">Positionnement</div><div class="hfield-val">${h.fields[6]}</div></div>
+          <div class="hfield"><div class="hfield-label">Marque & Couleurs</div><div class="hfield-val">${h.fields[8]}</div></div>
+        </div>
+        <div class="cards" id="hcards-${h.id}">
+          ${h.photos.map((p, i) => `
+            <div class="card" style="animation:none;opacity:1;">
+              <div class="card-head">
+                <div class="card-num"><div class="cbadge">${i+1}</div><div class="ctitle">${p.titre}</div></div>
+                <div class="cobj">${p.objectif}</div>
+              </div>
+              <div class="card-body">
+                <div><div class="slabel">Copywriting</div><div class="ctext">${(p.copy||'').replace(/\n/g,'<br>')}
+                  <button class="cbtn" onclick="cpTxt(this,${JSON.stringify(p.copy||'')})">Copier</button></div></div>
+                <div><div class="slabel">Description visuelle</div><div class="ctext">${p.visuel||''}
+                  <button class="cbtn" onclick="cpTxt(this,${JSON.stringify(p.visuel||'')})">Copier</button></div></div>
+                <div><div class="slabel">Prompt Lovart</div><div class="ptext">${p.prompt||''}
+                  <button class="cbtn" onclick="cpTxt(this,${JSON.stringify(p.prompt||'')})">Copier</button></div></div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleHistoryDetail(id) {
+  const detail = document.getElementById('hdetail-' + id);
+  if (detail) detail.classList.toggle('open');
+}
+
+function toggleDropdown(id, btn) {
+  closeAllDropdowns();
+  const drop = document.getElementById('drop-' + id);
+  if (!drop) return;
+  const rect = btn.getBoundingClientRect();
+  drop.style.top = (rect.bottom + 6) + 'px';
+  drop.style.right = (window.innerWidth - rect.right) + 'px';
+  drop.classList.toggle('open');
+  event.stopPropagation();
+}
+
+function closeAllDropdowns() {
+  document.querySelectorAll('.dots-dropdown').forEach(d => d.classList.remove('open'));
+}
+
+document.addEventListener('click', closeAllDropdowns);
+
+function reloadProject(id) {
+  const h = historyData.find(x => x.id === id);
+  if (!h) return;
+  const ids = ['q1','q2','q3','q4','q5','q6','q7','q8','q9'];
+  ids.forEach((qid, i) => { document.getElementById(qid).value = h.fields[i] || ''; });
+  document.getElementById('formSection').style.display = 'block';
+  document.getElementById('result').classList.remove('on');
+  closeAllDropdowns();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function copyHistoryAll(id) {
+  const h = historyData.find(x => x.id === id);
+  if (!h) return;
+  const txt = h.photos.map((p,i) =>
+    `=== PHOTO ${i+1} — ${p.titre} ===\n\nOBJECTIF: ${p.objectif}\n\nCOPYWRITING:\n${p.copy}\n\nVISUEL:\n${p.visuel}\n\nPROMPT LOVART:\n${p.prompt}`
+  ).join('\n\n' + '─'.repeat(50) + '\n\n');
+  navigator.clipboard.writeText(txt);
+  closeAllDropdowns();
+}
+
+function handleUpload(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const obj = { name: file.name, src: ev.target.result };
+      uploadedImages.push(obj);
+      renderPreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPreviews() {
+  const g = document.getElementById('previewGrid');
+  g.innerHTML = '';
+  uploadedImages.forEach((img, i) => {
+    g.innerHTML += `<div class="preview-item">
+      <img src="${img.src}" alt="${img.name}">
+      <button class="preview-remove" onclick="removeImg(${i})">×</button>
+    </div>`;
+  });
+}
+
+function removeImg(i) {
+  uploadedImages.splice(i, 1);
+  renderPreviews();
+}
+
+function detectNiche(txt) {
+  const t = txt.toLowerCase();
+  if (t.match(/cosmet|beauté|soin|crème|sérum|peau|skincare|maquillage|huile visage/)) return 'cosmetique';
+  if (t.match(/bidet|toilette|hygiène intime|wc|sanitaire/)) return 'bidet';
+  if (t.match(/foot|football|maillot|ballon|crampons?|soccer/)) return 'football';
+  if (t.match(/sport|fitness|muscul|running|yoga|entraîn/)) return 'sport';
+  if (t.match(/maison|déco|intérieur|meuble|cuisine|salon|bougie/)) return 'maison';
+  if (t.match(/mode|vêtement|tshirt|hoodie|jean|streetwear|chaussure/)) return 'mode';
+  if (t.match(/complément|supplément|vitamine|protéine|nutrition/)) return 'complement';
+  return 'general';
+}
+
+function buildPhotos(d) {
+  const nt = detectNiche(d.niche + ' ' + d.produits);
+  const brand = d.marque.split('.')[0].split(':').pop().trim().toUpperCase() || 'MARQUE';
+  const allProducts = d.produits.split(',').map(x => x.trim());
+  const p1 = allProducts[0];
+  const douleurs = d.douleurs.split(',').map(x => x.trim());
+  const doul1 = douleurs[0]; const doul2 = douleurs[1] || doul1;
+  const desirs = d.desirs.split(',').map(x => x.trim());
+  const desir1 = desirs[0]; const desir2 = desirs[1] || desir1;
+  const concs = d.concurrents.split(',').map(x => x.trim());
+  const conc1 = concs[0]; const conc2 = concs[1] || conc1;
+  const ref = d.references.split(',')[0].trim();
+  const color = d.couleurs.match(/#[0-9a-fA-F]{3,6}/)?.[0] || '#F5F0E8';
+  const cible = d.cible;
+  const pos = d.positionnement;
+  const msgConc = d.messageConcurrents;
+
+  const suf = `Prise de vue Sony A7R IV, 85mm f/1.4, faible profondeur de champ. Photographie produit commerciale. Résolution 8K. Photoréaliste, aucun artefact IA. Nom de marque "${brand}" visible sur le produit.`;
+
+  function ci(headline, subline, body, note) {
+    return `📌 INSTRUCTIONS :\n\n▸ TITRE PRINCIPAL : ${headline}\n▸ SOUS-TITRE : ${subline}\n▸ CORPS DE TEXTE (si espace disponible) : ${body}\n\n💡 NOTE : ${note}`;
+  }
+
+  const maps = {
+
+    cosmetique: [
+      {
+        titre: "Photo 1 — Hero Produit",
+        objectif: "Établir la valeur perçue en 2 secondes — le client doit sentir qu'il est face à quelque chose de premium avant même de lire",
+        copy: ci(
+          `${brand} — [Tagline de marque, ex : "La peau que tu mérites"]`,
+          `[Bénéfice principal en 5 à 7 mots, ex : "Hydratation profonde. Résultats visibles."]`,
+          `Aucun corps de texte sur cette photo — le visuel fait tout le travail`,
+          `Ton : minimal, confiant, luxueux. Le logo ${brand} doit être visible mais pas agressif. Deux lignes de texte maximum. L'objectif est une perception premium immédiate. Les majuscules fonctionnent bien ici si la charte le permet. Question à se poser : à quoi ressemblerait une crème à 200€ sur écran ?`
+        ),
+        visuel: `${p1} seul, légèrement en biais 3/4, sur fond ${color} continu. Lumière studio douce et directionnelle depuis la gauche avec ombre portée subtile. Packaging parfaitement net. Reflet léger sur le flacon. Rien d'autre dans le cadre. Esthétique ${ref}.`,
+        prompt: `Photo hero produit cosmétique premium. ${p1} de ${brand}, vue 3/4, sur fond continu ${color}. Lumière douce desde la gauche, ombre portée subtile. Étiquette parfaitement lisible. Reflet spéculaire élégant. Inspiré de ${ref} mais original. Ultra-minimaliste luxueux. ${suf}`
+      },
+      {
+        titre: "Photo 2 — La Douleur Cliente",
+        objectif: "Faire en sorte que la cliente se reconnaisse dans son problème — déclencher l'identification émotionnelle",
+        copy: ci(
+          `[Question directe qui cible la douleur, ex : "Tu en as assez de ${doul1} ?"]`,
+          `[Empathie + transition vers la solution, ex : "Tu n'es pas seule. Et ça ne devrait pas être comme ça."]`,
+          `[1 à 2 lignes max, ex : "On a créé ${brand} parce que ta peau mérite une vraie réponse — pas une promesse de plus."]`,
+          `Ton : empathique, direct, jamais condescendant. La cliente doit se sentir comprise, pas jugée. Une question en titre fonctionne très bien ici. Éviter les superlatifs creux comme "révolutionnaire" ou "incroyable". Rester ancré dans le problème réel : ${doul1}. Cette photo parle à la frustration, pas au produit.`
+        ),
+        visuel: `Femme (${cible}) exprimant subtilement la frustration liée à ${doul1} — regardant son reflet avec une expression neutre ou légèrement préoccupée. Lumière naturelle froide du matin. Produit ${brand} visible sur le comptoir en arrière-plan.`,
+        prompt: `Photo lifestyle beauté émotionnelle et relatable. Femme (${cible}) devant un miroir, expression neutre à légèrement préoccupée, lumière naturelle froide de fenêtre le matin, produit ${brand} ${p1} visible sur le meuble salle de bain. Authentique, non dramatique. Salle de bain clean et minimaliste. ${suf}`
+      },
+      {
+        titre: "Photo 3 — La Transformation",
+        objectif: "Vendre le résultat émotionnel, pas le produit — la cliente doit se visualiser APRÈS l'utilisation",
+        copy: ci(
+          `[Le résultat en 4 à 6 mots, ex : "Une peau qui rayonne enfin."]`,
+          `[La transformation émotionnelle, ex : "Plus de cache-cache. Juste toi, vraiment."]`,
+          `[Timeline ou preuve, ex : "Résultats visibles dès 3 semaines."]`,
+          `C'est la photo la plus déterminante du carrousel pour la conversion. Ne pas parler du produit ici — parler de comment la cliente SE SENT après utilisation. Le désir profond est : ${desir1}. Ton : inspirant, chaleureux, presque intime. Phrases courtes. Poids émotionnel avant l'information.`
+        ),
+        visuel: `Femme rayonnante (${cible}), peau lumineuse et saine, sourire naturel et confiant ou expression sereine. Lumière golden hour chaude. Contact visuel direct avec la caméra ou regard apaisé au loin. Tenue simple et élégante. ${brand} visible discrètement. Zéro retouche excessive.`,
+        prompt: `Photo lifestyle beauté de transformation radieuse. Femme (${cible}) avec une peau lumineuse et saine, lumière golden hour chaude, expression sincèrement confiante. Produit ${brand} visible discrètement. Sentiment naturel, aspirationnel mais atteignable. Pas clinique, profondément humain. ${suf}`
+      },
+      {
+        titre: "Photo 4 — Texture & Sensorialité",
+        objectif: "Déclencher le désir tactile — donner envie de toucher le produit avant même de l'avoir acheté",
+        copy: ci(
+          `[Accroche sensorielle, ex : "La texture qu'on ne résiste pas à toucher."]`,
+          `[Promesse de formule, ex : "Formule concentrée — chaque application est un soin complet."]`,
+          `Aucun corps de texte — le gros plan macro raconte tout`,
+          `Cette photo vend l'expérience sensorielle. En cosmétique, la texture c'est le désir. L'image doit rendre le produit irrésistible à toucher. Texte minimal ou absent — laisser le macro parler. Si texte, il doit parler de sensation, pas de caractéristiques techniques.`
+        ),
+        visuel: `Gros plan macro extrême sur la texture du produit — sérum, crème ou huile sortant du flacon. Lumière rasante créant un reflet nacré. Profondeur de champ très étroite. Fond blanc cassé ou sable. Rien que la texture.`,
+        prompt: `Gros plan macro extrême texture cosmétique pour ${brand} ${p1}. Texture riche crème/sérum/huile avec lumière rasante dramatique créant un reflet nacré iridescent. Profondeur de champ ultra étroite, fond ${color}. Photographie texture skincare hyper-réaliste et sensorielle. ${suf}`
+      },
+      {
+        titre: "Photo 5 — Formule & Crédibilité",
+        objectif: "Répondre à la question silencieuse 'mais est-ce que ça marche vraiment ?' — établir la légitimité scientifique et naturelle",
+        copy: ci(
+          `[Promesse de formule, ex : "Ce qui entre dans ta peau compte."]`,
+          `[Ingrédients clés + bénéfice direct, ex : "Acide hyaluronique · Rétinol · Vitamine C — pour une peau qui ne ment pas."]`,
+          `[Validation, ex : "Sans perturbateurs endocriniens. Testé dermatologiquement."]`,
+          `Cette photo adresse l'objection "les ingrédients sont-ils vraiment bons ?". Être précis et crédible — utiliser les vrais noms d'ingrédients. Lier chaque ingrédient à un bénéfice spécifique lié à ${desir1}. Ton : expert mais accessible. Éviter le jargon incompréhensible. Objectif : la cliente se dit "ok, ça a l'air sérieux."`
+        ),
+        visuel: `Flat lay overhead : ${p1} entouré d'ingrédients naturels clés identifiables — plantes reconnaissables, huiles, extraits botaniques. Fond lin ou marbre beige. Lumière naturelle douce du jour. Composition équilibrée et élégante. Aucun élément superflu.`,
+        prompt: `Flat lay overhead ingrédients pour ${brand} ${p1}. Produit entouré d'ingrédients naturels spécifiques et identifiables. Fond lin ou marbre beige clean, lumière naturelle douce. Composition artisanale, éditoriale, crédible. ${suf}`
+      },
+      {
+        titre: "Photo 6 — Pourquoi Pas ${conc1}",
+        objectif: "Répondre directement à 'pourquoi ${brand} et pas ${conc1} ?' — ancrer le positionnement unique",
+        copy: ci(
+          `[Prise de position forte, ex : "Pas juste une formule de plus."]`,
+          `[Positionnement unique en 1 phrase : ${pos}]`,
+          `[Conséquence, ex : "C'est pour ça que nos clientes ne reviennent jamais en arrière."]`,
+          `${conc1} communique sur "${msgConc}" — ${brand} doit dire quelque chose de complètement différent. C'est là que la marque prend une vraie position. Ton : confiant, légèrement provocateur, jamais arrogant. Éviter les claims vagues de "meilleure qualité" — se concentrer sur ce qui rend ${brand} fondamentalement différent, c'est-à-dire : ${pos}.`
+        ),
+        visuel: `Composition artistique distinctive incarnant l'univers unique de ${brand}. Créativement différente de ${conc1} — plus identitaire, plus storytelling. Éléments qui racontent la philosophie de la marque. Palette ${color}. Inspiré de ${ref} mais avec une identité originale.`,
+        prompt: `Photo éditoriale de différenciation de marque pour ${brand}. Composition créative complètement distincte du langage visuel de ${conc1} et ${conc2}. Identité visuelle unique, palette ${color}. Inspiré de l'esthétique ${ref} mais original. Éléments de storytelling incarnant : ${pos}. ${suf}`
+      },
+      {
+        titre: "Photo 7 — Preuve Sociale",
+        objectif: "Éliminer le dernier frein à l'achat — si d'autres ont adoré, le risque perçu s'effondre",
+        copy: ci(
+          `[Chiffre social précis, ex : "2 847 clientes ne peuvent plus s'en passer."]`,
+          `[Témoignage authentique et spécifique, ex : ★★★★★ "Ma peau n'a jamais été aussi belle. Résultats en 2 semaines." — Sarah, 34 ans]`,
+          `[CTA doux, ex : "Rejoins-les."]`,
+          `La précision = la crédibilité. "2 847" bat "des milliers." Le témoignage doit être spécifique sur la douleur (${doul1}) et le résultat (${desir1}). Prénom + âge obligatoire pour la crédibilité. Éviter les avis vagues comme "super produit" — il doit décrire une transformation concrète.`
+        ),
+        visuel: `Composition propre : ${p1} centré sur fond ${color}, entouré d'éléments de confiance — étoiles, extrait d'avis, nombre de clientes. Design premium minimaliste. Aucune surcharge visuelle.`,
+        prompt: `Affichage de preuve sociale produit pour ${brand} ${p1}. Fond ${color}, produit centré, éléments de confiance minimalistes : étoiles, extrait de témoignage, compteur clientes. Design premium propre — inspire la confiance sans être clinique. ${suf}`
+      },
+      {
+        titre: "Photo 8 — Gamme Complète & Upsell",
+        objectif: "Augmenter le panier moyen — donner envie de la routine complète, pas d'un seul produit",
+        copy: ci(
+          `[Concept de routine complète, ex : "Ta peau mérite une routine — pas juste un produit."]`,
+          `[Produits listés avec bénéfice court chacun, ex : "Sérum — réparation nocturne · Crème — hydratation profonde · Huile — éclat instantané"]`,
+          `[Incitation douce, ex : "La routine ${brand} — tout ce dont ta peau a besoin."]`,
+          `Ne pas être agressif — laisser le rôle de chaque produit vendre par lui-même. La cliente qui hésite entre deux produits finit souvent par prendre les deux quand elle comprend le rôle spécifique de chacun. Ton : expert, éducatif, bienveillant.`
+        ),
+        visuel: `Tous les produits de la gamme disposés harmonieusement — composition équilibrée et luxueuse sur fond ${color}. Éclairage studio doux et homogène. Chaque produit clairement visible et identifiable. Ambiance collection premium.`,
+        prompt: `Éditorial gamme complète skincare pour ${brand}. Tous les produits : ${d.produits}. Disposition luxueuse et harmonieuse, fond continu ${color}, éclairage studio doux et homogène. Esthétique collection de marque haut de gamme. ${suf}`
+      }
+    ],
+
+    bidet: [
+      {
+        titre: "Photo 1 — Hero Produit",
+        objectif: "Établir un positionnement premium immédiatement — le produit doit ressembler à un objet de design, pas à un accessoire de plomberie",
+        copy: ci(
+          `${brand} — [Tagline qui recadre l'hygiène, ex : "Enfin vraiment propre."]`,
+          `[Le changement de paradigme en 5 mots, ex : "L'eau. Pas le papier. Plus jamais."]`,
+          `Aucun corps de texte — le positionnement visuel fait le travail`,
+          `Ton : moderne, confiant, légèrement provocateur. ${brand} n'est pas un produit de plomberie — c'est une évolution du quotidien. La photo hero doit recadrer le produit comme un objet de salle de bain premium. Penser Dyson, penser Muji. Aucune ambiance catalogue de robinetterie. Inspiré de ${ref}.`
+        ),
+        visuel: `${p1} photographié comme un objet de design premium sur une surface clean — marbre blanc ou surface mate. Lumière studio douce. Environnement minimal. Le produit est beau, pas fonctionnel. Esthétique ${ref}.`,
+        prompt: `Photo produit objet de design salle de bain premium. ${brand} ${p1} sur marbre blanc ou surface mate ${color}, contexte salle de bain minimal et premium. Lumière studio douce, lignes épurées, composition design-first. Inspiré de ${ref} — esthétique marque de salle de bain luxe, pas catalogue plomberie. ${suf}`
+      },
+      {
+        titre: "Photo 2 — La Vérité sur le Papier Toilette",
+        objectif: "Faire prendre conscience au client qu'il tolère une solution inférieure depuis toujours",
+        copy: ci(
+          `[La vérité inconfortable, ex : "Tu t'es nettoyé avec du papier toute ta vie. Réfléchis-y."]`,
+          `[Le recadrage, ex : "Tu te laves les mains à l'eau. Pourquoi pas le reste ?"]`,
+          `[Le pont vers la solution, ex : "${brand} change ça — en 10 minutes."]`,
+          `La douleur est : ${doul1}. Cette photo doit provoquer un "wait, ils ont raison" chez le client. Le ton est légèrement provocateur mais logique — pas grossier, pas clinique. Le client doit ressentir une légère dissonance cognitive qui le pousse à reconsidérer son habitude actuelle. Ton : intelligent, un peu audacieux.`
+        ),
+        visuel: `Concept visuel split : d'un côté un rouleau de papier toilette (lumière légèrement peu flatteuse), de l'autre le bidet ${brand} en contexte premium. Ou : photo clean et minimale d'une personne réfléchissant dans une salle de bain moderne. Produit ${brand} visible.`,
+        prompt: `Photo lifestyle salle de bain conceptuelle pour ${brand}. Salle de bain moderne et clean avec ${brand} ${p1} installé, rouleau de papier toilette visible en arrière-plan dans un éclairage légèrement peu flatteur. Lumière naturelle douce. Composition minimaliste qui fait réfléchir. ${suf}`
+      },
+      {
+        titre: "Photo 3 — Le Produit en Action (Installation)",
+        objectif: "Détruire l'objection 'l'installation est compliquée' avant même qu'elle se forme — montrer que c'est d'une simplicité déconcertante",
+        copy: ci(
+          `[Preuve basée sur le temps, ex : "10 minutes. Sans plombier. Juste toi."]`,
+          `[Simplification des étapes, ex : "1. Déballer. 2. Clipper. 3. Brancher. C'est fait."]`,
+          `[Réassurance, ex : "Compatible avec 99% des WC. Aucun outil nécessaire."]`,
+          `La plus grande objection concurrente est "${msgConc}". Cette photo la détruit directement. Montrer l'installation comme d'une simplicité déconcertante. Le ton doit être rassurant mais aussi légèrement cocky — comme "oui, c'est vraiment aussi simple que ça." Éviter les schémas techniques — garder une esthétique lifestyle et accessible.`
+        ),
+        visuel: `Personne (${cible}) installant tranquillement le bidet ${brand} — assise ou accroupie à côté des WC, expression détendue, clairement sans difficulté. Salle de bain moderne et clean. Ambiance lifestyle mais avec une clarté sur la simplicité de l'installation.`,
+        prompt: `Photo lifestyle installation facile pour ${brand} ${p1}. Personne (${cible}) installant tranquillement le bidet dans une salle de bain moderne et clean, expression détendue et confiante montrant la facilité. Aucun outil visible, aucune difficulté. Accessible, pas technique. Lumière naturelle. ${suf}`
+      },
+      {
+        titre: "Photo 4 — La Transformation : Ce que Vraiment Propre Ressent",
+        objectif: "Vendre le résultat émotionnel — le client doit ressentir ce que c'est d'être vraiment propre",
+        copy: ci(
+          `[Le sentiment, ex : "C'est ça, être vraiment propre."]`,
+          `[Le désir, ex : "${desir1}. À chaque fois."]`,
+          `[Durée/preuve, ex : "9 utilisateurs sur 10 disent qu'ils ne reviendraient jamais au papier."]`,
+          `Ne pas parler du produit ici. Parler du sentiment. Le désir profond est : ${desir1}. C'est le pic émotionnel du carrousel. Ton : confiant, presque sensoriel, sincère. Le client doit sentir qu'il passe à côté de quelque chose qu'il ne savait pas qui existait.`
+        ),
+        visuel: `Personne (${cible}) sortant d'une salle de bain moderne et clean, expression fraîche et confiante. Lumière chaude et nette. Esthétique salle de bain premium et minimale. Bidet ${brand} discrètement visible en arrière-plan. La photo dégage une fraîcheur et une légèreté.`,
+        prompt: `Photo lifestyle confiance et fraîcheur pour ${brand}. Personne (${cible}) dans une salle de bain premium et minimale, expression fraîche et confiante suggérant une vraie propreté et un bien-être réel. Lumière naturelle chaude. ${brand} ${p1} discrètement visible. Le sentiment d'être vraiment propre. ${suf}`
+      },
+      {
+        titre: "Photo 5 — Impact Écologique & Financier",
+        objectif: "Parler aux valeurs et au portefeuille — l'écologie et les économies d'argent sont des motivateurs secondaires puissants",
+        copy: ci(
+          `[Impact financier, ex : "150€ économisés chaque année. Minimum."]`,
+          `[Impact écologique, ex : "28 000 feuilles de papier toilette par personne par an. Plus jamais."]`,
+          `[Le double bénéfice, ex : "Meilleur pour ton portefeuille. Meilleur pour la planète. Meilleur pour toi."]`,
+          `Douleur : ${doul2}. Cette photo parle à deux désirs secondaires : faire des économies ET la conscience écologique. Ne pas moraliser — rester factuel et responsabilisant. Le ton est : "tu fais un choix intelligent et moderne." Les chiffres sont puissants ici — utiliser de vraies statistiques.`
+        ),
+        visuel: `Composition graphique clean montrant le produit ${brand} avec une représentation visuelle des économies/de l'écologie — minimale et élégante, pas une infographie. Produit sur une surface minimale avec des éléments de style de vie éco-conscient subtils — petite plante, matériaux naturels.`,
+        prompt: `Photo produit éco-consciente pour ${brand} ${p1}. Produit dans un cadre minimal premium avec éléments lifestyle éco-conscients subtils — petite plante, matériaux naturels, design clean. Pas moralisateur, juste consciencieusement moderne. Lumière naturelle, tons ${color}. ${suf}`
+      },
+      {
+        titre: "Photo 6 — vs La Concurrence",
+        objectif: "Montrer pourquoi ${brand} est dans une catégorie complètement différente de ${conc1} — pas un concurrent, un remplacement",
+        copy: ci(
+          `[Création de catégorie, ex : "${conc1} fabrique des bidets pour les rénovations. ${brand} s'installe en 10 minutes."]`,
+          `[La position unique : ${pos}]`,
+          `[La conséquence, ex : "C'est pour ça que 50 000+ personnes ont switché — sans appeler un plombier."]`,
+          `${conc1} et ${conc2} communiquent sur "${msgConc}". ${brand} doit occuper un angle complètement différent : accessible, instantané, sans professionnel requis. Ce n'est pas une comparaison de fonctionnalités — c'est un repositionnement de catégorie. Ton : confiant, moderne, légèrement disruptif.`
+        ),
+        visuel: `Photo lifestyle premium montrant ${brand} installé dans une belle salle de bain moderne et accessible — pas une rénovation de luxe, une vraie salle de bain du quotidien qui a l'air bien. Le point : c'est pour tout le monde, pas juste ceux qui ont un plombier.`,
+        prompt: `Photo lifestyle salle de bain accessible et premium pour ${brand}. ${p1} installé dans une belle salle de bain moderne mais réaliste — pas un hôtel de luxe, un appartement ordinaire qui a l'air bien. Montre l'accessibilité et la facilité. Esthétique moderne clean distincte des images catalogue plomberie traditionnelles de ${conc1}. ${suf}`
+      },
+      {
+        titre: "Photo 7 — Preuve Sociale à Grande Échelle",
+        objectif: "Validation de masse — quand 50 000 personnes ont switché, le risque d'essayer disparaît",
+        copy: ci(
+          `[Grand chiffre social, ex : "50 000+ personnes ont déjà fait le switch."]`,
+          `[Témoignage spécifique et authentique, ex : ★★★★★ "Installé en 8 minutes. Je n'y reviendrai jamais." — Marc, 38 ans]`,
+          `[Renversement du risque, ex : "Satisfait ou remboursé 30 jours. Zéro risque."]`,
+          `La précision compte. "50 247" est plus crédible que "50 000+". Le témoignage doit être spécifique : temps d'installation, bénéfice ressenti, profil de personne correspondant à ${cible}. La garantie satisfait ou remboursé est un puissant argument de clôture ici — le rendre bien visible.`
+        ),
+        visuel: `Affichage produit minimal et clean : bidet ${brand} ${p1} sur fond ${color} avec éléments de confiance — étoiles, témoignage court, compteur clients, badge garantie. Design premium clean, pas une ambiance prospectus.`,
+        prompt: `Affichage de preuve sociale pour ${brand} ${p1}. Layout minimal clean avec produit sur fond ${color}, étoiles, texte de témoignage court, compteur clients, badge garantie. Design premium inspirant la confiance — pas un prospectus promotionnel. ${suf}`
+      },
+      {
+        titre: "Photo 8 — Gamme Complète & Upsell",
+        objectif: "Montrer l'écosystème complet de salle de bain — le client qui achète un bidet peut vouloir la version premium ou les accessoires",
+        copy: ci(
+          `[Upgrade salle de bain complet, ex : "La salle de bain ${brand} complète."]`,
+          `[Produits listés avec usage, ex : "Bidet Classic — installation instantanée · Bidet Premium — siège chauffant · Spray Intime — en déplacement · Lingettes Bio — touche finale"]`,
+          `[Push bundle, ex : "Complète ton installation — livraison gratuite dès 50€."]`,
+          `Montrer la gamme complète comme un écosystème de salle de bain cohérent. Chaque produit résout un cas d'usage différent. Le client qui commence par le bidet basique peut vouloir la version chauffante ou les accessoires de voyage. Ton : clair, utile, pas pushy.`
+        ),
+        visuel: `Tous les produits ${brand} disposés ensemble comme une collection de salle de bain cohérente. Fond blanc ou ${color}. Éclairage homogène. Photographie produit premium et minimale — ambiance catalogue design salle de bain mais lifestyle.`,
+        prompt: `Affichage gamme complète pour ${brand}. Tous les produits : ${d.produits} disposés comme une collection salle de bain cohérente sur fond ${color} ou blanc. Éclairage premium minimal. Esthétique catalogue design salle de bain. ${suf}`
+      }
+    ],
+
+    football: [
+      {
+        titre: "Photo 1 — Hero Maillot",
+        objectif: "Créer l'appartenance instantanée — le client doit sentir que ce maillot représente quelque chose de plus grand que lui",
+        copy: ci(
+          `${brand} — [Tagline axée identité, ex : "Pour ceux qui vivent le foot."]`,
+          `[Ce que la marque représente en 5 mots, ex : "Pas un sponsor. Une culture."]`,
+          `Aucun corps de texte — le visuel et le slogan font tout`,
+          `Ton : street, authentique, fier. ${conc1} dit "${msgConc}" — ${brand} doit dire quelque chose de radicalement différent, ancré dans la vraie culture foot de rue française. Le client doit sentir que cette marque lui ressemble, parle comme lui. Penser le langage visuel de ${ref} appliqué au football.`
+        ),
+        visuel: `${p1} flat lay sur surface de béton texturée sombre ou suspendu sur rail industriel. Lumière rasante dramatique faisant ressortir la trame du tissu et les coutures. Couleurs saturées, contraste élevé. Esthétique ${ref}.`,
+        prompt: `Photo hero maillot de foot premium. ${brand} ${p1} flat lay sur béton texturé sombre ou cintre industriel, lumière rasante dramatique mettant en valeur la trame du tissu et les détails de couture. Couleurs saturées, contraste élevé, esthétique gritty premium. Inspiré de ${ref}. ${suf}`
+      },
+      {
+        titre: "Photo 2 — Le Produit en Action",
+        objectif: "Laisser le client se voir en train de le porter dans une vraie situation de jeu",
+        copy: ci(
+          `[L'état d'esprit, ex : "Chaque match commence dans ta tête."]`,
+          `[Déclaration d'identité, ex : "Porte ce qui te représente — pas ce que tout le monde porte."]`,
+          `[Ancre de marque, ex : "Conçu pour le terrain. Fait pour la rue."]`,
+          `Douleur : ${doul1}. Désir : ${desir1}. Cette photo vend l'identité, pas la performance. ${conc1} vend de la performance — ${brand} vend l'appartenance. Phrases courtes. Impact maximal. Masculin mais pas agressif. Sueur authentique plutôt que studio lissé.`
+        ),
+        visuel: `Joueur (${cible}) en action — dribble, frappe ou célébration dans une cage urbaine ou terrain synthétique. Motion blur léger sur les jambes pour la vitesse. Golden hour ou lumière de soirée. Énergie brute et authentique, pas mise en scène. Vrai foot, vrais endroits.`,
+        prompt: `Photo action football urbaine et dynamique. Joueur (${cible}) portant ${brand} ${p1}, cage urbaine ou terrain synthétique, lumière dramatique golden hour ou soirée. Léger motion blur sur les jambes. Énergie brute authentique, pas mise en scène. Culture foot de rue française réelle. Inspiré de ${ref}. ${suf}`
+      },
+      {
+        titre: "Photo 3 — Détail Tissu & Qualité",
+        objectif: "Justifier le prix premium par une qualité visible — montrer ce que les maillots grande surface ne montrent pas",
+        copy: ci(
+          `[Ce qu'on perçoit au toucher, ex : "Les détails que tu remarques dès le premier contact."]`,
+          `[Spécifications précises, ex : "Tissu technique respirant · Coutures double renforcées · Impression résistante aux lavages"]`,
+          `[Promesse de durabilité, ex : "Conçu pour durer — pas pour être remplacé dans 6 mois."]`,
+          `Douleur : ${doul2}. Le client en a marre des maillots qui se délavent ou perdent leur forme. Être spécifique sur la construction. Noms de tissus techniques, types de coutures, méthode d'impression si connu. Ton : précis, obsédé par la qualité, fier de la fabrication.`
+        ),
+        visuel: `Gros plan macro extrême sur l'élément de qualité le plus distinctif — trame du tissu, broderie, couture du badge. Lumière rasante dramatique révélant chaque fil. Détail maximum.`,
+        prompt: `Gros plan macro détail qualité tissu pour ${brand} ${p1}. Close-up extrême de la texture du tissu technique, coutures renforcées ou détail de broderie. Lumière rasante sidelight dramatique révélant la qualité de fabrication. Photographie sportswear premium. ${suf}`
+      },
+      {
+        titre: "Photo 4 — Fraternité & Culture",
+        objectif: "Vendre la communauté et le sentiment d'appartenir à quelque chose de réel",
+        copy: ci(
+          `[Sentiment communautaire, ex : "Avant le match. Après le match. Même en dehors."]`,
+          `[Identité de marque, ex : "${brand} c'est un état d'esprit."]`,
+          `Aucun corps de texte — l'image porte l'émotion`,
+          `Le foot c'est la fraternité. Cette photo doit le montrer. Vrais visages, vraie émotion, vraie camaraderie. PAS de mannequins. PAS de studio. Ambiance documentaire authentique. Le client doit penser "ça ressemble à mon équipe." Ton : chaleureux, fier, vrai.`
+        ),
+        visuel: `2 à 3 joueurs portant la gamme ${brand} dans un cadre authentique après-match ou street — vestiaire, terrain urbain sous les lumières. Expressions candides et vraies : victoire, rires, camaraderie. Ambiance photo documentaire.`,
+        prompt: `Photo lifestyle fraternité football authentique. 2-3 joueurs (${cible}) portant ${brand} ${p1} et kit. Vestiaire vrai ou rue urbaine après la tombée de la nuit. Expressions candides et sincères de camaraderie et d'esprit d'équipe. Ambiance documentaire, pas mise en scène. ${suf}`
+      },
+      {
+        titre: "Photo 5 — vs Le Mainstream",
+        objectif: "Prendre une position claire contre ${conc1} — ${brand} ne rivalise pas, il crée une catégorie différente",
+        copy: ci(
+          `[La position claire, ex : "${conc1} fait des maillots pour les stades. Nous on fait des maillots pour la rue."]`,
+          `[Position unique : ${pos}]`,
+          `[Preuve communautaire, ex : "C'est pour ça que ceux qui nous portent ne reviennent pas en arrière."]`,
+          `Être audacieux ici. ${conc1} communique sur "${msgConc}" — l'opposé de ce que ${brand} représente. C'est de la création de catégorie, pas de la comparaison de fonctionnalités. Ton : confiant, street-fier, légèrement disruptif. C'est le manifeste de la marque en une photo.`
+        ),
+        visuel: `${p1} porté dans un environnement urbain 100% français et authentique — cité, terrain synthétique municipal, coin de rue. Brut et réel, complètement différent de la publicité lissée de ${conc1}. Vrais endroits, vraie lumière, vraies personnes.`,
+        prompt: `Photo lifestyle football street urbaine brute pour ${brand}. ${p1} porté dans un environnement urbain français authentique — cité, terrain synthétique municipal, rue. Esthétique documentaire gritty complètement différente de la publicité lissée de ${conc1}. Vraies personnes, vraie lumière. Langage visuel inspiré de ${ref}. ${suf}`
+      },
+      {
+        titre: "Photo 6 — Preuve Sociale",
+        objectif: "Valider le choix avec la preuve de la communauté",
+        copy: ci(
+          `[Chiffre communautaire, ex : "10 000+ joueurs représentent déjà."]`,
+          `[Témoignage authentique avec réaction spécifique, ex : ★★★★★ "Meilleur maillot que j'ai jamais porté. Mon équipe arrête pas de demander d'où il vient." — Karim, 22 ans]`,
+          `[Push FOMO, ex : "Rejoins le mouvement."]`,
+          `Le témoignage doit sonner vrai — pas corporate. Le profil doit correspondre à ${cible}. "Meilleur maillot" c'est trop générique — il faut mentionner quelque chose de spécifique : la qualité, l'unicité, comment les autres réagissent. L'authenticité est tout dans le streetwear.`
+        ),
+        visuel: `${brand} ${p1} sur fond sombre premium avec éléments de confiance minimaux — étoiles, citation courte, compteur de la communauté. Design cohérent avec l'esthétique street de la marque. Pas un prospectus — une déclaration.`,
+        prompt: `Affichage preuve sociale produit pour ${brand} ${p1}. Fond sombre premium, produit centré, éléments de confiance minimalistes style street : étoiles, citation authentique, compteur membres de la communauté. Pas un prospectus — une déclaration de marque. ${suf}`
+      },
+      {
+        titre: "Photo 7 — Kit Complet",
+        objectif: "Augmenter le panier moyen — montrer le kit complet comme une identité visuelle cohérente",
+        copy: ci(
+          `[Concept kit complet, ex : "Le kit complet. Parce que les détails comptent."]`,
+          `[Pièces avec rôle, ex : "Maillot · Short · Chaussettes — la combinaison qui change tout."]`,
+          `[Push bundle, ex : "Commander le kit complet. Livraison gratuite."]`,
+          `Montrer que chaque pièce a été conçue pour fonctionner avec les autres. L'identité visuelle est plus forte en kit complet. Ton : direct, orienté action.`
+        ),
+        visuel: `Flat lay overhead du kit complet — toutes les pièces disposées comme un kit prêt à être porté. Fond sombre texturé. Composition géométrique et précise. Chaque pièce clairement identifiable.`,
+        prompt: `Flat lay overhead kit football complet pour ${brand}. Toutes les pièces du kit : ${d.produits} en composition overhead précise et organisée. Fond texturé sombre, éclairage studio homogène. Photographie produit sportswear premium. ${suf}`
+      }
+    ],
+
+    complement: [
+      {
+        titre: "Photo 1 — Hero Produit",
+        objectif: "Crédibilité immédiate — le client doit faire confiance avant de désirer",
+        copy: ci(
+          `${brand} — [Promesse centrale, ex : "La différence que tu ressentiras vraiment."]`,
+          `[Bénéfice en 5 mots, ex : "Énergie · Focus · Récupération · Quotidien"]`,
+          `Aucun corps de texte sur cette photo`,
+          `Dans les compléments alimentaires, la confiance vient avant le désir. Cette photo doit communiquer une crédibilité professionnelle ET un attrait premium. Ton : clean, expert, honnête. Éviter les claims survendus qui déclenchent le scepticisme. Question : à quoi ressemblerait un complément prescrit par un médecin ?`
+        ),
+        visuel: `${p1} seul sur fond ${color} ou blanc pur. Éclairage studio clean et précis. Packaging parfaitement net et lisible. Ambiance médical-premium sans être clinique.`,
+        prompt: `Photo hero complément alimentaire professionnel et clean. ${brand} ${p1} sur fond continu ${color} ou blanc. Éclairage studio précis et clean, étiquette parfaitement lisible. Esthétique médical-adjacent premium — crédible, pas tape-à-l'œil. ${suf}`
+      },
+      {
+        titre: "Photo 2 — La Lutte Quotidienne",
+        objectif: "Faire en sorte que le client se sente compris — il doit reconnaître sa réalité quotidienne",
+        copy: ci(
+          `[Situation quotidienne relatable, ex : "15h. Deuxième café. Toujours épuisé."]`,
+          `[Validation, ex : "Tu n'es pas paresseux. Ton corps a besoin de soutien."]`,
+          `[Pont vers la marque, ex : "${brand} a été conçu pour ça."]`,
+          `Douleur : ${doul1}. Le ton est empathique et ancré dans le réel — pas clinique. Le client doit reconnaître sa lutte quotidienne spécifique. Utiliser le langage de son expérience réelle. Éviter le jargon médical. Ton : compréhensif, chaleureux, honnête.`
+        ),
+        visuel: `Personne (${cible}) dans un moment reconnaissable de faible énergie lié à ${doul1} — coup de barre d'après-midi au bureau, fatigue post-entraînement, expression peu concentrée le matin. Lumière naturelle authentique. Produit ${brand} visible à proximité.`,
+        prompt: `Photo lifestyle lutte quotidienne relatable pour ${brand}. Personne (${cible}) vivant ${doul1} — coup de barre au bureau l'après-midi, expression épuisée mais authentique. Lumière naturelle, environnement quotidien. ${brand} ${p1} visible à proximité comme solution discrète. ${suf}`
+      },
+      {
+        titre: "Photo 3 — Le Produit en Utilisation",
+        objectif: "Rendre ça facile — montrer exactement comment et quand le prendre",
+        copy: ci(
+          `[Facilité d'utilisation, ex : "30 secondes. Chaque matin. C'est tout."]`,
+          `[Intégration dans la routine, ex : "${brand} s'adapte à ta vie — pas l'inverse."]`,
+          `[Réassurance, ex : "Sans effets secondaires. Sans dépendance. Juste des résultats."]`,
+          `Cette photo répond à l'objection "est-ce que je vais vraiment penser à le prendre tous les jours ?". Montrer le produit naturellement intégré dans une routine matinale ou pré-entraînement. Rendre ça facile et habituel. Ton : pratique, chaleureux, rassurant.`
+        ),
+        visuel: `${p1} naturellement posé dans une routine matinale — table de petit-déjeuner, plan de travail cuisine avec un verre d'eau, sac de gym. Lumière matinale chaude. Cosy, habituel, facile.`,
+        prompt: `Lifestyle intégration routine matinale pour ${brand} ${p1}. Complément posé naturellement sur table de petit-déjeuner ou plan de travail cuisine avec verre d'eau. Lumière matinale chaude, ambiance habitudes saines et cosy. Authentique, facile, habituel. ${suf}`
+      },
+      {
+        titre: "Photo 4 — Formule & Ingrédients Clés",
+        objectif: "Construire la légitimité scientifique — répondre à 'est-ce que ça marche vraiment ?'",
+        copy: ci(
+          `[Promesse scientifique, ex : "Des ingrédients que la science reconnaît vraiment."]`,
+          `[Ingrédient clé + bénéfice direct, ex : "Ashwagandha — réduction du stress · Magnésium — récupération · B12 — énergie durable"]`,
+          `[Certification, ex : "Formulé par des nutritionnistes. Testé en laboratoire. Sans perturbateurs endocriniens."]`,
+          `Utiliser les vrais noms d'ingrédients. Lier chaque ingrédient à un bénéfice spécifique lié à ${desir1}. Être précis — "Ashwagandha KSM-66" bat juste "Ashwagandha." Le ton est expert mais lisible. Objectif : le client pense "ok, c'est sérieux, pas juste du marketing."`
+        ),
+        visuel: `Flat lay des ingrédients clés entourant ${p1} — plantes, poudres, extraits naturels identifiables. Fond blanc ou ${color} clean. Lumière naturelle du jour. Composition crédible et précise.`,
+        prompt: `Flat lay scientifique ingrédients pour ${brand} ${p1}. Complément entouré d'ingrédients naturels spécifiques et identifiables. Fond blanc ou ${color} clean, lumière naturelle du jour. Composition crédible et propre — pas une boutique bio, crédibilité marque premium. ${suf}`
+      },
+      {
+        titre: "Photo 5 — La Transformation",
+        objectif: "Vendre la vie que le client veut — pas le produit",
+        copy: ci(
+          `[Ce qu'il ressentira après, ex : "Ce que la 3ème semaine ressent."]`,
+          `[La transformation en détail, ex : "${desir1}. ${desir2}. Une version de toi que tu reconnais."]`,
+          `[Timeline, ex : "Résultats mesurables dès le 21ème jour."]`,
+          `Le désir profond est : ${desir1}. Cette photo vend la transformation — pas le comprimé. Montrer la vie après. Ton : inspirant, aspirationnel mais crédible. Éviter les comparaisons avant/après cliniques — garder ça émotionnel et humain.`
+        ),
+        visuel: `Personne (${cible}) rayonnant d'énergie et de vitalité — dans un cadre actif et dynamique, sourire naturel et sincère, lumière énergique chaude. Produit ${brand} discrètement visible. Aspirationnel mais totalement atteignable.`,
+        prompt: `Lifestyle de transformation dynamique pour ${brand}. Personne (${cible}) pleine d'énergie et de vitalité dans un cadre actif, lumière golden chaude, sourire confiant et sincère. Produit ${brand} discrètement visible. Transformation aspirationnelle mais atteignable. ${suf}`
+      },
+      {
+        titre: "Photo 6 — vs La Concurrence",
+        objectif: "Posséder ce qui différencie ${brand} de ${conc1}",
+        copy: ci(
+          `[Différenciation : ce que ${brand} fait que ${conc1} ne fait pas, basé sur : ${pos}]`,
+          `[Preuve spécifique de la différence]`,
+          `[Résultat, ex : "C'est pour ça que nos clients ne changent pas."]`,
+          `${conc1} communique sur "${msgConc}". La position unique de ${brand} est : ${pos}. Cela doit être exprimé d'une façon qui fait penser "attends, c'est vraiment différent." Éviter les claims vagues de "meilleure qualité" — être spécifique sur ce qui différencie la formule, l'approvisionnement ou l'approche.`
+        ),
+        visuel: `Composition éditoriale distinctive incarnant visuellement ${pos}. Différente de l'imagerie habituelle de ${conc1}. Palette ${color}. Inspiré de ${ref} mais avec une identité originale forte.`,
+        prompt: `Éditorial de différenciation de marque pour ${brand}. Composition créative incarnant ${pos}, visuellement distincte de ${conc1}. Palette ${color}. Inspiré de ${ref} mais avec une identité originale forte. ${suf}`
+      },
+      {
+        titre: "Photo 7 — Preuve Sociale",
+        objectif: "Validation de masse — éliminer la dernière hésitation",
+        copy: ci(
+          `[Chiffre précis, ex : "1 247 personnes ont changé leur quotidien avec ${brand}."]`,
+          `[Témoignage spécifique : prénom + âge + résultat concret liant ${doul1} à ${desir1}]`,
+          `[Renversement du risque, ex : "Satisfait ou remboursé 30 jours."]`,
+          `"1 247" bat "des milliers." Le témoignage doit mentionner spécifiquement la douleur (${doul1}) résolue et le désir (${desir1}) atteint. Prénom + âge obligatoire. La garantie satisfait ou remboursé est un puissant convertisseur ici.`
+        ),
+        visuel: `${p1} centré sur fond ${color} avec éléments de confiance clean — étoiles, extrait de témoignage, compteur clients, badge garantie. Design premium minimal.`,
+        prompt: `Affichage preuve sociale pour ${brand} ${p1}. Layout minimal clean, produit sur fond ${color}. Étoiles, témoignage spécifique, compteur clients, badge garantie. Design premium inspirant la confiance. ${suf}`
+      }
+    ],
+
+    mode: [
+      {
+        titre: "Photo 1 — Hero Produit",
+        objectif: "Déclencher le désir esthétique avant toute logique",
+        copy: ci(
+          `${brand} — [Tagline axée style, ex : "L'essentiel. Rien de plus."]`,
+          `[Positionnement en 5 mots, ex : "Le style sans le bruit."]`,
+          `Aucun corps de texte`,
+          `Dans la mode, le désir esthétique prime sur tout. Le visuel doit donner envie avant que le client sache pourquoi. Ton : minimal, confiant, aspirationnel. Quelques mots forts — aucune description produit. Penser ${ref}.`
+        ),
+        visuel: `${p1} sur fond ${color} ou neutre. Qualité du tissu clairement visible. Lumière studio révélant la texture du matériau. Composition minimale et élégante.`,
+        prompt: `Photo hero mode premium. ${brand} ${p1} sur fond continu ${color}, éclairage studio mettant en valeur la texture et la qualité du tissu. Composition minimale et élégante. Inspiré de ${ref}. ${suf}`
+      },
+      {
+        titre: "Photo 2 — Le Produit Porté",
+        objectif: "Permettre la projection — le client doit se voir porter ce produit dans sa vraie vie",
+        copy: ci(
+          `[L'attitude que le produit donne, ex : "Celui qui entre dans une pièce et qu'on remarque."]`,
+          `[Déclaration d'identité, ex : "Pour ceux qui savent que le style commence par les détails."]`,
+          `[Produit nommé, ex : "${p1} — disponible en [coloris]"]`,
+          `Douleur : ${doul1}. Désir : ${desir1}. Cette photo vend l'attitude et l'identité que le produit confère. Ton : aspirationnel mais accessible — confiant sans être élitiste.`
+        ),
+        visuel: `Modèle (${cible}) portant ${p1} dans un cadre urbain ou studio épuré. Attitude confiante et naturelle. Lumière naturelle ou studio selon le style de la marque. Inspiré de ${ref}.`,
+        prompt: `Photo lifestyle mode. Modèle (${cible}) portant ${brand} ${p1}, pose confiante et naturelle, cadre urbain ou studio clean. Lumière et esthétique inspirées de ${ref}. Authentique, stylé, aspirationnel. ${suf}`
+      },
+      {
+        titre: "Photo 3 — Le Détail & La Qualité",
+        objectif: "Justifier le prix par la qualité visible — montrer ce que la mode rapide ne montre pas",
+        copy: ci(
+          `[Ce qu'on perçoit au premier contact, ex : "Ce que tu remarques au moment où tu le touches."]`,
+          `[Détails spécifiques, ex : "Tissu 320g · Coutures doubles · Brodé en France"]`,
+          `[Promesse de durabilité, ex : "Conçu pour ne pas être remplacé."]`,
+          `Douleur : ${doul2}. Le client en a marre de la qualité décevante de la mode rapide. Être spécifique : grammage du tissu, type de construction, origine si pertinent. Ton : obsédé par la qualité, artisan fier, précis.`
+        ),
+        visuel: `Gros plan macro sur le détail le plus distinctif de qualité — trame du tissu, couture, broderie, fermeture. Lumière rasante dramatique. Détail maximum.`,
+        prompt: `Photographie macro détail mode pour ${brand} ${p1}. Gros plan extrême sur le détail de qualité le plus distinctif : texture du tissu, couture, broderie ou quincaillerie. Lumière rasante sidelight dramatique. Photographie de savoir-faire premium. ${suf}`
+      },
+      {
+        titre: "Photo 4 — Lifestyle Éditorial",
+        objectif: "Vendre l'univers — le client doit vouloir APPARTENIR à ce monde",
+        copy: ci(
+          `[L'univers en 3 mots, ex : "Minimal. Authentique. Durable."]`,
+          `[Le style de vie associé, ex : "Pour ceux qui ont arrêté de suivre les tendances — et ont commencé à créer les leurs."]`,
+          `Aucun corps de texte`,
+          `${pos} — cette photo doit l'incarner visuellement. Ton : cool, confiant, distinctif. Complètement différent de ${conc1} qui communique sur "${msgConc}".`
+        ),
+        visuel: `Photo éditoriale lifestyle incarnant l'univers de ${brand} — environnement cohérent avec ${pos}. Modèle (${cible}) dans un cadre qui parle de son style de vie. Esthétique ${ref} appliquée.`,
+        prompt: `Photo lifestyle mode éditoriale pour ${brand}. ${cible} dans un environnement incarnant ${pos}. Univers visuel distinct de ${conc1}. Inspiré de ${ref} mais original. ${suf}`
+      },
+      {
+        titre: "Photo 5 — Différenciation",
+        objectif: "Posséder la position contre ${conc1} — ${brand} est un choix différent, pas un concurrent",
+        copy: ci(
+          `[Position, ex : "${conc1} fait des vêtements pour la masse. ${brand} les fait pour toi."]`,
+          `[Position unique : ${pos}]`,
+          `[Preuve communautaire, ex : "Ceux qui nous portent ne reviennent pas en arrière."]`,
+          `${conc1} dit "${msgConc}" — ${brand} c'est l'opposé. Prendre une vraie position. Ton : confiant, légèrement provocateur, jamais arrogant.`
+        ),
+        visuel: `Composition éditoriale distinctive complètement différente de ${conc1}. Langage visuel unique incarnant ${pos}. Palette ${color}. Inspiré de ${ref} mais avec une identité originale.`,
+        prompt: `Éditorial de différenciation de marque pour ${brand} ${p1}. Complètement distinct du langage visuel de ${conc1}. Identité unique, palette ${color}. Inspiré de ${ref} mais original. ${suf}`
+      },
+      {
+        titre: "Photo 6 — Preuve Sociale",
+        objectif: "Validation par la communauté",
+        copy: ci(
+          `[Chiffre spécifique, ex : "8 000+ personnes ont choisi ${brand} cette année."]`,
+          `[Témoignage authentique avec réaction spécifique, ex : ★★★★★ "On me demande d'où il vient à chaque fois que je le porte." — Lucas, 27 ans]`,
+          `[CTA, ex : "Rejoins la communauté."]`,
+          `Le témoignage doit sonner vrai — la réaction des autres est un signal social puissant dans la mode. Pas "super produit" — "tout le monde me demande d'où il vient."`
+        ),
+        visuel: `${p1} sur fond sombre ou ${color} avec éléments de confiance minimalistes cohérents avec la marque. Esthétique communautaire — pas un prospectus commercial.`,
+        prompt: `Affichage preuve sociale pour ${brand} ${p1}. Fond ${color} ou sombre, produit centré, éléments de confiance street-fashion minimaux : étoiles, citation authentique, compteur communauté. Esthétique cohérente avec la marque. ${suf}`
+      },
+      {
+        titre: "Photo 7 — Variantes & Upsell",
+        objectif: "Montrer toute la palette — le client qui hésite finit souvent par acheter les deux",
+        copy: ci(
+          `[Concept collection, ex : "Une silhouette. Toutes les façons de la porter."]`,
+          `[Variantes listées, ex : "${p1} — Noir · Blanc cassé · Gris cendré · Kaki"]`,
+          `[Push, ex : "Chaque coloris a son caractère."]`,
+          `Montrer les variantes ensemble. Le client qui voit tous les coloris finit souvent par en prendre deux. Ton : clair, visuel, facilitant.`
+        ),
+        visuel: `Plusieurs coloris de ${p1} disposés harmonieusement. Fond ${color}. Composition éditoriale équilibrée.`,
+        prompt: `Variantes coloris produit pour ${brand}. Plusieurs couleurs de ${p1} disposées harmonieusement sur fond ${color}. Éclairage éditorial cohérent. Esthétique marque mode premium. ${suf}`
+      }
+    ],
+
+    general: [
+      {
+        titre: "Photo 1 — Hero Produit",
+        objectif: "Établir la valeur perçue instantanément",
+        copy: ci(
+          `${brand} — [Tagline principale]`,
+          `[Bénéfice central en 5 à 6 mots]`,
+          `Aucun corps de texte sur cette première photo`,
+          `Le client a 2 secondes. Cette photo doit communiquer PREMIUM immédiatement. Ton confiant et minimal. Le nom ${brand} doit être clairement visible. Se demander : à quoi ressemblerait la version à 200€ de ce produit ?`
+        ),
+        visuel: `${p1} seul sur fond ${color}. Éclairage studio professionnel. Packaging entièrement visible et net. Rien d'autre dans le cadre.`,
+        prompt: `Photo hero produit premium pour ${brand}. ${p1} sur fond continu ${color}. Éclairage studio professionnel. Composition minimale. Inspiré de ${ref}. ${suf}`
+      },
+      {
+        titre: "Photo 2 — La Douleur",
+        objectif: "Créer la reconnaissance émotionnelle — le client doit dire 'c'est exactement mon problème'",
+        copy: ci(
+          `[Question directe sur ${doul1}]`,
+          `[Empathie + transition vers la solution]`,
+          `[1 ligne maximum sur la compréhension du problème]`,
+          `Douleur principale : ${doul1}. Le client doit se reconnaître. Ton empathique et direct. Pas de jargon. Parler le langage de son expérience réelle.`
+        ),
+        visuel: `Personne (${cible}) exprimant subtilement ${doul1}. Cadre naturel et authentique. Produit ${brand} visible à proximité.`,
+        prompt: `Photo lifestyle relatable. Personne (${cible}) vivant subtilement ${doul1}. Cadre naturel et authentique. Produit ${brand} visible comme solution discrète. ${suf}`
+      },
+      {
+        titre: "Photo 3 — Le Produit en Action",
+        objectif: "Montrer le produit utilisé — supprimer l'abstrait, rendre ça réel et concret",
+        copy: ci(
+          `[Titre basé sur l'action, ex : "Voilà comment ça fonctionne."]`,
+          `[Cas d'usage clé, ex : "Utilisé par ${cible} chaque jour pour ${desir1}."]`,
+          `[Facilité/simplicité, ex : "Simple. Efficace. Immédiat."]`,
+          `Montrer le produit dans son contexte d'utilisation principal. Le rendre facile et naturel. Le client doit comprendre immédiatement comment il s'intègre dans sa vie. Ton : clair, pratique, rassurant.`
+        ),
+        visuel: `${cible} utilisant ${p1} dans son contexte principal. Cadre naturel et authentique. Produit clairement visible. Ambiance facile et naturelle.`,
+        prompt: `Photo lifestyle produit en action pour ${brand}. ${cible} utilisant ${p1} dans un contexte authentique. Lumière naturelle, facilité d'utilisation visible. Pratique et aspirationnel. ${suf}`
+      },
+      {
+        titre: "Photo 4 — Le Désir & La Transformation",
+        objectif: "Vendre le résultat, pas le produit",
+        copy: ci(
+          `[Le résultat : ${desir1}]`,
+          `[La transformation émotionnelle]`,
+          `[Timeline si applicable]`,
+          `Parler uniquement du résultat — pas du produit. Le client veut ${desir1}. Montrer que c'est possible avec ${brand}. Ton : inspirant, aspirationnel mais crédible.`
+        ),
+        visuel: `${cible} incarnant ${desir1}. Expression positive et authentique. ${brand} discrètement visible.`,
+        prompt: `Photo lifestyle de transformation aspirationnelle pour ${brand}. ${cible} incarnant ${desir1}. Lumière naturelle chaude, expression sincère. ${brand} discrètement visible. ${suf}`
+      },
+      {
+        titre: "Photo 5 — Pourquoi Pas ${conc1}",
+        objectif: "Répondre à 'pourquoi ${brand} et pas ${conc1} ?'",
+        copy: ci(
+          `[Différenciation : ce que ${brand} fait différemment de ${conc1}]`,
+          `[${pos} en 1 phrase]`,
+          `[Conséquence pour le client]`,
+          `${conc1} dit "${msgConc}" — ${brand} doit occuper un angle complètement différent : ${pos}. Être spécifique et confiant. Éviter les claims vagues de "meilleure qualité".`
+        ),
+        visuel: `Composition distinctive incarnant ${pos}. Visuellement différent de ${conc1}. Palette ${color}. Inspiré de ${ref} mais original.`,
+        prompt: `Photo de différenciation de marque pour ${brand}. Composition incarnant ${pos}, distincte de ${conc1}. Palette ${color}, inspiré de ${ref} mais unique. ${suf}`
+      },
+      {
+        titre: "Photo 6 — Crédibilité & Preuve",
+        objectif: "Construire la confiance — répondre à 'est-ce que ça marche vraiment ?'",
+        copy: ci(
+          `[Argument de crédibilité principal]`,
+          `[Preuve spécifique : spécifications, certifications, ingrédients, ou méthode]`,
+          `[Validation externe]`,
+          `Répondre à "est-ce que ça marche vraiment ?". Être factuel et précis. Ton expert mais accessible. Le client doit penser : "ok, ça a l'air sérieux."`
+        ),
+        visuel: `Composition montrant la légitimité du produit — détails de qualité, certifications ou éléments de fabrication. Cadre professionnel et clean.`,
+        prompt: `Photo de crédibilité produit pour ${brand}. ${p1} avec éléments de confiance. Fond ${color} clean. Esthétique professionnelle et rigoureuse. ${suf}`
+      },
+      {
+        titre: "Photo 7 — Preuve Sociale",
+        objectif: "Éliminer la dernière hésitation avec des preuves concrètes de vraies personnes",
+        copy: ci(
+          `[Chiffre social précis]`,
+          `[Témoignage spécifique : prénom + âge + résultat concret liant ${doul1} à ${desir1}]`,
+          `[Renversement du risque + CTA doux]`,
+          `"1 247" bat "des milliers." Le témoignage doit être spécifique sur la douleur (${doul1}) et le résultat (${desir1}). Prénom + âge obligatoire. Garantie satisfait ou remboursé si applicable.`
+        ),
+        visuel: `${p1} avec éléments de confiance clean sur fond ${color}. Design premium minimal. Inspire la confiance, pas la promotion.`,
+        prompt: `Affichage preuve sociale pour ${brand} ${p1}. Fond ${color} clean, étoiles, témoignage spécifique, compteur clients. Design premium inspirant la confiance. ${suf}`
+      }
+    ]
+  };
+
+  return (maps[nt] || maps['general']);
+}
+
+
+
+function buildImagePrompts(imageName, brand, produits, references, couleurs) {
+  const color = couleurs.match(/#[0-9a-fA-F]{3,6}/)?.[0] || '#F5F0E8';
+  const ref = references.split(',')[0].trim();
+  return {
+    packaging: `Redesign and elevate the packaging of this product for brand "${brand}". Keep the same product type but create a premium, luxury packaging version. Use ${color} color palette. Inspired by ${ref} aesthetic. Premium materials suggestion: matte finish, embossed logo, clean typography. Photorealistic 3D product visualization. Shot on Canon EOS R5, studio lighting, 8K resolution.`,
+    photo: `Recreate this product photo with a professional premium commercial photography treatment. Place the product in an aspirational lifestyle setting inspired by ${ref}. ${color} color tones. Add premium styling elements around the product. Dramatic studio lighting. Remove any background imperfections. Make it look like a $5000 product shoot. Photorealistic, 8K, no AI artifacts.`
+  };
+}
+
+function generate() {
+  const ids = ['q1','q2','q3','q4','q5','q6','q7','q8','q9'];
+  const v = ids.map(id => document.getElementById(id).value.trim());
+  if (v.some(x => !x)) {
+    document.getElementById('err').classList.add('on');
+    return;
+  }
+  document.getElementById('err').classList.remove('on');
+  document.getElementById('formSection').style.display = 'none';
+  document.getElementById('loading').classList.add('on');
+
+  setTimeout(() => {
+    const d = {
+      niche:v[0], produits:v[0], cible:v[1],
+      douleurs:v[2], desirs:v[3], concurrents:v[4],
+      messageConcurrents:v[5], positionnement:v[6],
+      references:v[7], marque:v[8], couleurs:v[8]
+    };
+
+    const photos = buildPhotos(d);
+    window._rd = { marque: d.marque, photos };
+
+    const cards = document.getElementById('cards');
+    cards.innerHTML = '';
+
+    // photo improvement cards si images uploadées
+    if (uploadedImages.length > 0) {
+      const improveCard = document.createElement('div');
+      improveCard.className = 'photo-improve-card';
+      const brand = d.marque.split('.')[0].split(':').pop().trim().toUpperCase();
+      let pairsHtml = '';
+      uploadedImages.forEach((img, i) => {
+        const prompts = buildImagePrompts(img.name, brand, d.produits, d.references, d.couleurs);
+        const pe = prompts.packaging.replace(/`/g,'\\`').replace(/'/g,"\\'");
+        const ph = prompts.photo.replace(/`/g,'\\`').replace(/'/g,"\\'");
+        pairsHtml += `
+          <div class="photo-pair">
+            <div class="photo-thumb"><img src="${img.src}" alt="photo ${i+1}"></div>
+            <div class="photo-prompts">
+              <div>
+                <div class="slabel">Prompt amélioration packaging</div>
+                <div class="ptext">${prompts.packaging}<button class="cbtn" onclick="cpTxt(this,'${pe}')">Copier</button></div>
+              </div>
+              <div>
+                <div class="slabel">Prompt amélioration photo</div>
+                <div class="ptext">${prompts.photo}<button class="cbtn" onclick="cpTxt(this,'${ph}')">Copier</button></div>
+              </div>
+            </div>
+          </div>`;
+      });
+      improveCard.innerHTML = `
+        <div class="photo-improve-head"><div class="icon">🔧</div><h3>Amélioration de tes photos produits existantes</h3></div>
+        <div class="photo-improve-body">${pairsHtml}</div>`;
+      cards.appendChild(improveCard);
+    }
+
+    // photo plan cards
+    photos.forEach((photo, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.animationDelay = `${i*0.07}s`;
+      const ce = (photo.copy || '').replace(/'/g,"\\'").replace(/`/g,'\\`');
+      const ve = (photo.visuel || '').replace(/'/g,"\\'").replace(/`/g,'\\`');
+      const pre = (photo.prompt || '').replace(/'/g,"\\'").replace(/`/g,'\\`');
+      card.innerHTML = `
+        <div class="card-head">
+          <div class="card-num"><div class="cbadge">${i+1}</div><div class="ctitle">${photo.titre}</div></div>
+          <div class="cobj">${photo.objectif}</div>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="slabel">Copywriting</div>
+            <div class="ctext">${(photo.copy||'').replace(/\n/g,'<br>')}<button class="cbtn" onclick="cpTxt(this,'${ce}')">Copier</button></div>
+          </div>
+          <div>
+            <div class="slabel">Description visuelle</div>
+            <div class="ctext">${photo.visuel||''}<button class="cbtn" onclick="cpTxt(this,'${ve}')">Copier</button></div>
+          </div>
+          <div>
+            <div class="slabel">Prompt Lovart</div>
+            <div class="ptext">${photo.prompt||''}<button class="cbtn" onclick="cpTxt(this,'${pre}')">Copier</button></div>
+          </div>
+        </div>`;
+      cards.appendChild(card);
+    });
+
+    document.getElementById('loading').classList.remove('on');
+    document.getElementById('result').classList.add('on');
+    document.getElementById('result').scrollIntoView({behavior:'smooth'});
+
+    // Sauvegarder dans l'historique
+    const brand = d.marque.split('.')[0].split(':').pop().trim().toUpperCase();
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit',year:'numeric'}) + ' ' + now.toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
+    const entry = {
+      id: Date.now().toString(),
+      brand,
+      niche: d.niche.split('.')[0].split(',')[0].trim(),
+      date: dateStr,
+      fields: v,
+      photos
+    };
+    saveHistory(entry);
+  }, 1400);
+}
+
+function cpTxt(btn, txt) {
+  const clean = txt.replace(/\\n/g,'\n').replace(/\\'/g,"'").replace(/\\`/g,'`');
+  navigator.clipboard.writeText(clean).then(() => {
+    btn.textContent = '✓ Copié';
+    btn.classList.add('ok');
+    setTimeout(()=>{ btn.textContent='Copier'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+function copyAll() {
+  if (!window._rd) return;
+  const txt = window._rd.photos.map((p,i)=>
+    `=== PHOTO ${i+1} — ${p.titre} ===\n\nOBJECTIF: ${p.objectif}\n\nCOPYWRITING:\n${p.copy}\n\nVISUEL:\n${p.visuel}\n\nPROMPT LOVART:\n${p.prompt}`
+  ).join('\n\n'+'─'.repeat(50)+'\n\n');
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b = document.querySelector('.btn-copy-all');
+    b.textContent='✓ Tout copié !';
+    setTimeout(()=>{ b.textContent='Tout copier'; }, 2000);
+  });
+}
+
+function reset() {
+  document.getElementById('formSection').style.display = 'block';
+  document.getElementById('result').classList.remove('on');
+  document.getElementById('loading').classList.remove('on');
+  ['q1','q2','q3','q4','q5','q6','q7','q8','q9'].forEach(id=>{ document.getElementById(id).value=''; });
+  uploadedImages = [];
+  document.getElementById('previewGrid').innerHTML = '';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Init
+loadHistory();
+</script>
+</body>
+</html>
